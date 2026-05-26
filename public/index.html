@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Bot</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fa;
+      --card: rgba(255,255,255,0.95);
+      --text: #102a43;
+      --muted: #627d98;
+      --border: rgba(16, 42, 67, 0.08);
+      --accent: #2f75f4;
+      --accent-dark: #1f4fd1;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Arial, sans-serif;
+      background: radial-gradient(circle at top left, #eaf4ff 0%, #f5f7fa 60%, #f8fafc 100%);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 26px 22px 40px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 3vw, 3.1rem);
+      letter-spacing: -0.05em;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 1.45rem;
+      color: #102a43;
+    }
+
+    .hero {
+      margin-bottom: 18px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .section-note {
+      margin: 0 0 20px;
+      font-size: 0.98rem;
+      color: #334e68;
+      opacity: 0.9;
+    }
+
+    .hint {
+      margin: 8px 0 18px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgba(47, 117, 244, 0.08);
+      color: #1f4fd1;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 28px;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 60px rgba(16, 42, 67, 0.08);
+      margin-bottom: 24px;
+      backdrop-filter: blur(12px);
+    }
+
+    label {
+      display: block;
+      margin: 16px 0 8px;
+      font-weight: 700;
+      color: #142d4c;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(16, 42, 67, 0.12);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.96rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(47, 117, 244, 0.14);
+    }
+
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+      box-shadow: 0 18px 36px rgba(47, 117, 244, 0.18);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 20px 42px rgba(47, 117, 244, 0.22);
+      background: linear-gradient(135deg, #3969f9, #274acc);
+    }
+
+    .secondary {
+      background: #eef4ff;
+      color: #1f4fd1;
+      box-shadow: none;
+      border: 1px solid rgba(47, 117, 244, 0.18);
+    }
+
+    .delete-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(220, 38, 38, 0.2);
+      background: rgba(220, 38, 38, 0.08);
+      color: #b91c1c;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease;
+      margin-top: 10px;
+    }
+
+    .delete-button:hover {
+      transform: translateY(-1px);
+      background: rgba(220, 38, 38, 0.15);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .question-block {
+      margin-bottom: 18px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 1px solid rgba(16, 42, 67, 0.08);
+      background: #f6f9ff;
+    }
+
+    .question-block p {
+      margin: 0 0 12px;
+      font-weight: 700;
+    }
+
+    .result-item {
+      padding: 20px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(16, 42, 67, 0.08);
+      background: #fff;
+    }
+
+    .correct {
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(220, 252, 231, 0.8);
+    }
+
+    .wrong {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(254, 242, 242, 0.9);
+    }
+
+    .status {
+      margin-top: 16px;
+      min-height: 24px;
+      font-size: 0.98rem;
+      color: var(--success);
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(16, 42, 67, 0.04);
+    }
+
+    .status.error {
+      color: var(--danger);
+      background: rgba(220, 38, 38, 0.08);
+    }
+
+    .result-summary {
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        padding: 18px 14px 32px;
+      }
+
+      .card {
+        padding: 22px;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>Node.js Quiz Bot</h1>
+      <p>Quyidagi shablon orqali savol qo‘shing, viktorina yarating va natijalarni tekshiring.</p>
+    </div>
+
+    <div class="card" id="adminLoginCard">
+      <h2>Admin kirish</h2>
+      <p class="section-note">Admin kodini kiriting, so‘ngra savol qo‘shish, o‘chirish va test yaratish mumkin.</p>
+      <label for="adminSecret">Admin kalit</label>
+      <input id="adminSecret" type="password" placeholder="Admin kodini kiriting" />
+      <button id="adminLogin">Admin sifatida kirish</button>
+      <p id="adminStatus" class="status"></p>
+    </div>
+
+    <div class="card hidden" id="questionCard">
+      <h2>1. Savol qo‘shish</h2>
+      <label for="questionText">Savol matni</label>
+      <textarea id="questionText" placeholder="Savolni bu yerga yozing"></textarea>
+
+      <label for="questionType">Savol turi</label>
+      <select id="questionType">
+        <option value="test">Test savol</option>
+        <option value="essay">Yozma savol</option>
+      </select>
+
+      <p class="hint">Test savol uchun variantlarni vergul bilan ajrating. Yozma savol uchun javob ixtiyoriy.</p>
+
+      <div id="testFields">
+        <label for="optionsText">Optionlar (vergul bilan ajrating)</label>
+        <input id="optionsText" placeholder="Masalan: A,B,C,D" />
+        <label for="correctAnswer">To‘g‘ri javob</label>
+        <input id="correctAnswer" placeholder="To‘g‘ri javobni yozing" />
+      </div>
+
+      <div id="essayFields" class="hidden">
+        <label for="answerText">Model javob (ixtiyoriy)</label>
+        <textarea id="answerText" placeholder="Yozma savol uchun model javob"></textarea>
+      </div>
+
+      <button id="addQuestion">Savol qo‘shish</button>
+      <p id="questionStatus" class="status"></p>
+    </div>
+
+    <div class="card" id="questionsCard">
+      <h2>Mavjud savollar</h2>
+      <div id="questionsArea">Savollar yuklanmoqda...</div>
+    </div>
+
+  <div class="card">
+    <h2>2. Testni boshlash</h2>
+    <button id="loadQuiz" class="secondary">Savollarni yuklash</button>
+    <div id="quizArea"></div>
+    <button id="submitQuiz" class="hidden">Javoblarni yuborish</button>
+  </div>
+
+  <div class="card">
+    <h2>3. Natijalar</h2>
+    <div id="resultsArea">Hozircha savollar mavjud emas.</div>
+  </div>
+
+  </div>
+
+  <script>
+    const adminSecret = document.getElementById('adminSecret');
+    const adminLogin = document.getElementById('adminLogin');
+    const adminStatus = document.getElementById('adminStatus');
+    const adminLoginCard = document.getElementById('adminLoginCard');
+    const questionCard = document.getElementById('questionCard');
+    const questionsCard = document.getElementById('questionsCard');
+    const questionsArea = document.getElementById('questionsArea');
+    const questionType = document.getElementById('questionType');
+    const testFields = document.getElementById('testFields');
+    const essayFields = document.getElementById('essayFields');
+    const addQuestion = document.getElementById('addQuestion');
+    const questionStatus = document.getElementById('questionStatus');
+    const loadQuiz = document.getElementById('loadQuiz');
+    const quizArea = document.getElementById('quizArea');
+    const submitQuiz = document.getElementById('submitQuiz');
+    const resultsArea = document.getElementById('resultsArea');
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let adminKey = sessionStorage.getItem('adminSecret') || '';
+    if (adminKey) {
+      adminSecret.value = adminKey;
+      unlockAdmin();
+    }
+
+    function showAdminStatus(message, isError = false) {
+      adminStatus.textContent = message;
+      adminStatus.classList.toggle('error', isError);
+    }
+
+    async function unlockAdmin() {
+      if (!adminSecret.value) {
+        return;
+      }
+
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ secret: adminSecret.value })
+      });
+
+      const data = await response.json();
+      if (response.ok && data.success) {
+        adminLoginCard.classList.add('hidden');
+        questionCard.classList.remove('hidden');
+        adminKey = adminSecret.value;
+        sessionStorage.setItem('adminSecret', adminKey);
+        showAdminStatus('Admin sifatida tizimga kirdingiz. Savollar qo‘shishingiz mumkin.');
+        loadQuestions();
+      } else {
+        questionCard.classList.add('hidden');
+        showAdminStatus(data.error || 'Admin kaliti noto‘g‘ri.', true);
+      }
+    }
+
+    adminLogin.addEventListener('click', unlockAdmin);
+
+    async function loadQuestions() {
+      const headers = adminKey ? { ‘x-admin-secret’: adminKey } : {};
+      const response = await fetch(‘/api/questions’, { headers });
+      const questions = await response.json();
+
+      if (!Array.isArray(questions) || !questions.length) {
+        questionsArea.innerHTML = ‘<p>Hozircha savol yo\’q.</p>’;
+        return;
+      }
+
+      questionsArea.innerHTML = ‘’;
+      questions.forEach(q => {
+        const block = document.createElement(‘div’);
+        block.className = ‘question-block’;
+
+        const title = document.createElement(‘p’);
+        const strong = document.createElement(‘strong’);
+        strong.textContent = `${q.id}. ${q.question}`;
+        title.appendChild(strong);
+        title.appendChild(document.createTextNode(` (${q.type === ‘test’ ? ‘Test’ : ‘Yozma’})`));
+        block.appendChild(title);
+
+        const details = document.createElement(‘div’);
+        details.style.color = ‘#486581’;
+        details.style.whiteSpace = ‘pre-wrap’;
+        details.style.fontSize = ‘0.95rem’;
+        details.textContent = q.type === ‘test’
+          ? `Variantlar: ${(q.options || []).join(‘, ‘)}\nTo’g’ri javob: ${q.correct || ‘’}`
+          : `Model javob: ${q.answer || ‘berilmagan’}`;
+        block.appendChild(details);
+
+        if (adminKey) {
+          const deleteButton = document.createElement(‘button’);
+          deleteButton.type = ‘button’;
+          deleteButton.className = ‘delete-button’;
+          deleteButton.textContent = ‘O\’chirish’;
+          deleteButton.addEventListener(‘click’, () => deleteQuestion(q.id));
+          block.appendChild(deleteButton);
+        }
+
+        questionsArea.appendChild(block);
+      });
+    }
+
+    async function deleteQuestion(id) {
+      if (!adminKey) {
+        return;
+      }
+
+      const response = await fetch(`/api/questions/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-secret': adminKey
+        }
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        loadQuestions();
+        showAdminStatus('Savol o‘chirildi.');
+      } else {
+        showAdminStatus(data.error || 'Savolni o‘chirib bo‘lmadi.', true);
+      }
+    }
+
+    loadQuestions();
+
+    questionType.addEventListener('change', () => {
+      const type = questionType.value;
+      testFields.classList.toggle('hidden', type === 'essay');
+      essayFields.classList.toggle('hidden', type === 'test');
+    });
+
+    addQuestion.addEventListener('click', async () => {
+      const payload = {
+        type: questionType.value,
+        question: document.getElementById('questionText').value,
+        options: document.getElementById('optionsText').value,
+        correct: document.getElementById('correctAnswer').value,
+        answer: document.getElementById('answerText').value
+      };
+
+      const response = await fetch('/api/questions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-secret': adminKey
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        questionStatus.textContent = 'Savol muvaffaqiyatli qo‘shildi.';
+        document.getElementById('questionText').value = '';
+        document.getElementById('optionsText').value = '';
+        document.getElementById('correctAnswer').value = '';
+        document.getElementById('answerText').value = '';
+        loadQuestions();
+      } else {
+        questionStatus.textContent = data.error || 'Xatolik yuz berdi.';
+      }
+    });
+
+    loadQuiz.addEventListener('click', async () => {
+      const response = await fetch('/api/questions');
+      const questions = await response.json();
+      quizArea.innerHTML = '';
+
+      if (!questions.length) {
+        quizArea.innerHTML = '<p>Hozircha savol qo‘shilmagan.</p>';
+        submitQuiz.classList.add('hidden');
+        return;
+      }
+
+      questions.forEach(q => {
+        const block = document.createElement('div');
+        block.className = 'question-block';
+
+        const title = document.createElement('p');
+        const strong = document.createElement('strong');
+        strong.textContent = `${q.id}. ${q.question}`;
+        title.appendChild(strong);
+        title.appendChild(document.createTextNode(` (${q.type === 'test' ? 'Test' : 'Yozma'})`));
+        block.appendChild(title);
+
+        if (q.type === 'test') {
+          (q.options || []).forEach(option => {
+            const label = document.createElement('label');
+            label.style.fontWeight = 'normal';
+
+            const input = document.createElement('input');
+            input.type = 'radio';
+            input.name = `answer-${q.id}`;
+            input.value = option;
+
+            label.appendChild(input);
+            label.appendChild(document.createTextNode(` ${option}`));
+            block.appendChild(label);
+          });
+        } else {
+          const area = document.createElement('textarea');
+          area.name = `answer-${q.id}`;
+          area.placeholder = 'Javobni bu yerga yozing...';
+          block.appendChild(area);
+        }
+
+        quizArea.appendChild(block);
+      });
+
+      submitQuiz.classList.remove('hidden');
+    });
+
+    submitQuiz.addEventListener('click', async () => {
+      const response = await fetch('/api/questions');
+      const questions = await response.json();
+      const answers = questions.map(q => {
+        const inputName = `answer-${q.id}`;
+        let answer = '';
+
+        if (q.type === 'test') {
+          const selected = document.querySelector(`input[name="${inputName}"]:checked`);
+          answer = selected ? selected.value : '';
+        } else {
+          const textarea = document.querySelector(`textarea[name="${inputName}"]`);
+          answer = textarea ? textarea.value : '';
+        }
+
+        return { id: q.id, answer };
+      });
+
+      const resultResponse = await fetch('/api/quiz', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answers })
+      });
+
+      const data = await resultResponse.json();
+      const html = [];
+      html.push(`<p>Test savollar bo’yicha to’g’ri javoblar: ${data.score} / ${data.total}</p>`);
+      data.results.forEach(item => {
+        const correctClass = item.correct ? ‘correct’ : ‘wrong’;
+        const userAnswerHtml = item.userAnswer
+          ? escapeHtml(item.userAnswer)
+          : ‘<span style="color:#999">javob yo\’q</span>’;
+        html.push(`
+          <div class="result-item ${correctClass}">
+            <strong>${escapeHtml(item.question)}</strong>
+            <p><em>Sizning javob:</em> ${userAnswerHtml}</p>
+            <p>${escapeHtml(item.message)}</p>
+          </div>
+        `);
+      });
+
+      resultsArea.innerHTML = html.join(‘’);
+    });
+  </script>
+</body>
+</html>
